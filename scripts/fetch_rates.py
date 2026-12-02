@@ -15,6 +15,7 @@ import re
 import sys
 import time
 from datetime import date, datetime, timedelta, timezone
+from datetime import time as dt_time
 from pathlib import Path
 
 import requests
@@ -212,6 +213,11 @@ def main():
         if len(rates) == len(CURRENCIES):
             daily[d.isoformat()] = rates
             log(f"  {d} {rates}")
+        elif d == today and now.time() < dt_time(8, 30):
+            # 하나은행 당일 최초 고시는 보통 08:24 KST경 올라온다. 그 전에 실행되면
+            # 당일 응답이 비어 있는데, 이를 휴일로 등록하면 데이터가 영구 누락되므로
+            # 등록하지 않고 다음 실행에서 다시 조회한다.
+            log(f"  {d} 당일 최초 고시 전(08:30 KST 이전)이므로 휴일 등록 보류 {rates}")
         else:
             holidays.add(d.isoformat())
             log(f"  {d} 고시 없음(휴일 등) {rates}")
